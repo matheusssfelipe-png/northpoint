@@ -29,8 +29,14 @@ export const site = {
   },
 
   analytics: {
-    // TODO: ID do Google Tag Manager (ex.: 'GTM-XXXXXXX'). Vazio = desativado.
-    gtmId: '',
+    // Tag do Google (Google Ads), carregada em todas as páginas. Vazio = desativado.
+    googleTagId: 'GTM-N3W3L6N2',
+    // Conversões do Google Ads disparadas pelos eventos do site (ver src/scripts/track.ts).
+    adsConversions: {
+      whatsapp_click: 'AW-18599569254/6jVzCMTFjsMdEObO-6RF', // Clique no WhatsApp
+      form_submit: 'AW-18599569254/ihsNCMfFjsMdEObO-6RF', // Formulário enviado
+      quiz_complete: 'AW-18599569254/jXOpCOW_j8MdEObO-6RF', // Diagnóstico concluído
+    } as Record<string, string>,
   },
 };
 

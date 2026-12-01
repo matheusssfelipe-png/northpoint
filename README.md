@@ -34,16 +34,17 @@ npm run images   # regenera og.png, apple-touch-icon.png e logo.png (precisa do 
 - `scripts/generate-images.mjs`: gerador das imagens de marca
 - `vercel.json`: URLs sem `.html`, cabeçalhos de segurança e cache
 
-## Eventos de conversão (dataLayer)
+## Eventos e conversões
 
-Prontos para o Google Tag Manager / GA4 / Meta Pixel:
+A tag do Google (`GTM-N3W3L6N2`) carrega em todas as páginas. Os eventos vão para o `dataLayer` e,
+quando mapeados em `site.analytics.adsConversions`, disparam a conversão do Google Ads (`AW-18599569254`):
 
-| Evento | Quando | Parâmetros |
-|---|---|---|
-| `whatsapp_click` | qualquer clique que abre o WhatsApp | `cta_location` (seção), `cta_text` |
-| `quiz_start` | primeira resposta do diagnóstico | |
-| `quiz_complete` | resultado do diagnóstico exibido | `recommendation`, `revenue`, `challenge`, `service_mode` |
-| `form_submit` | envio do formulário de contato | `interest`, `revenue` |
+| Evento | Quando | Conversão no Google Ads | Parâmetros no dataLayer |
+|---|---|---|---|
+| `whatsapp_click` | qualquer clique que abre o WhatsApp | Clique no WhatsApp | `cta_location` (seção), `cta_text` |
+| `form_submit` | envio do formulário de contato | Formulário enviado | `interest`, `revenue` |
+| `quiz_complete` | resultado do diagnóstico exibido | Diagnóstico concluído | `recommendation`, `revenue`, `challenge`, `service_mode` |
+| `quiz_start` | primeira resposta do diagnóstico | — | |
 
 ## Checklist de lançamento
 
@@ -51,7 +52,8 @@ Prontos para o Google Tag Manager / GA4 / Meta Pixel:
 - [ ] Domínio próprio adicionado na Vercel (o canonical, o sitemap e o robots se ajustam sozinhos no próximo deploy;
       se quiser forçar, defina a variável `SITE_URL` no projeto da Vercel)
 - [ ] `launched: true` em `src/data/site.ts` (libera a indexação no Google; hoje está `noindex`)
-- [ ] ID do Google Tag Manager em `src/data/site.ts` + banner de consentimento de cookies (LGPD)
+- [x] Tag do Google e conversões do Google Ads (`src/data/site.ts`)
+- [ ] Política de privacidade + aviso de cookies (LGPD: a tag do Google usa cookies de remarketing)
 - [ ] Cadastrar o site no Google Search Console e enviar o sitemap
 - [ ] Criar o Perfil da Empresa no Google (SEO local "São Paulo")
 
