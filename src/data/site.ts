@@ -19,9 +19,9 @@ export const site = {
   launched: false,
 
   contact: {
-    // TODO: número real do WhatsApp (somente dígitos, com DDI 55)
-    whatsapp: '5511999999999',
-    whatsappLabel: '(11) 99999-9999',
+    // WhatsApp: somente dígitos, com DDI 55 + DDD
+    whatsapp: '5513955498767',
+    whatsappLabel: '(13) 95549-8767',
     // TODO: e-mail profissional no domínio
     email: 'contato@northpointglobal.com.br',
     // TODO: link do Instagram (vazio = não aparece no site)
@@ -34,8 +34,14 @@ export const site = {
   },
 };
 
-export const waLink = (message = 'Olá! Vim pelo site e quero vender mais no Mercado Livre. Pode me ajudar?') =>
-  `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(message)}`;
+/** Saudação que abre toda mensagem do WhatsApp, para o atendimento saber que o contato veio do site. */
+export const WA_GREETING = 'Olá! Vim pelo site da Northpoint.';
+
+/** Link do WhatsApp com mensagem pronta. O "Olá!" do texto é trocado pela saudação padrão do site. */
+export const waLink = (message = 'Quero vender mais no Mercado Livre. Pode me ajudar?') => {
+  const body = message.replace(/^Olá!\s*/i, '');
+  return `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(`${WA_GREETING} ${body}`)}`;
+};
 
 /** Normaliza o caminho gerado no build ('/index.html' → '/', '/pagina.html' → '/pagina'). */
 export const cleanPath = (pathname: string) => pathname.replace(/(^|\/)index\.html$/, '/').replace(/\.html$/, '') || '/';
