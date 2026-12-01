@@ -94,16 +94,30 @@ const schemas = [organization, ...schema, ...(breadcrumbSchema ? [breadcrumbSche
     {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
 
     <script is:inline>document.documentElement.classList.add('js');</script>
+    {/*
+      Tag do Google (Google Ads). O gtag e a fila (dataLayer) existem desde o início, então nenhum evento se perde;
+      o arquivo do Google só é baixado após a página abrir (1ª interação ou 1,5 s após o load), para não
+      atrasar o carregamento no celular. Eventos anteriores ficam na fila e são enviados quando ele chega.
+    */}
     {googleTagId && (
-      <>
-        <!-- Tag do Google (Google Ads), conforme fornecida pela conta -->
-        <script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${googleTagId}`}></script>
-        <script is:inline>
-          window.dataLayer = window.dataLayer || [];
-          function gtag() { dataLayer.push(arguments); }
-          gtag('js', new Date());
-        </script>
-      </>
+      <script is:inline define:vars={{ googleTagId }}>
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag('js', new Date());
+        var loaded = false;
+        var loadTag = function () {
+          if (loaded) return;
+          loaded = true;
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtm.js?id=' + googleTagId;
+          document.head.appendChild(s);
+        };
+        ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(function (type) {
+          window.addEventListener(type, loadTag, { once: true, passive: true });
+        });
+        window.addEventListener('load', function () { setTimeout(loadTag, 1500); });
+      </script>
     )}
   </head>
   <body class="min-h-dvh overflow-x-clip">
