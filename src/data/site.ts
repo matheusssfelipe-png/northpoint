@@ -22,8 +22,7 @@ export const site = {
     // WhatsApp: somente dígitos, com DDI 55 + DDD
     whatsapp: '5513955498767',
     whatsappLabel: '(13) 95549-8767',
-    // TODO: e-mail profissional no domínio
-    email: 'contato@northpointglobal.com.br',
+    email: 'NorthPoint.sts@gmail.com',
     // TODO: link do Instagram (vazio = não aparece no site)
     instagram: '',
   },
