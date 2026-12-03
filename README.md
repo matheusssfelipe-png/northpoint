@@ -36,15 +36,20 @@ npm run images   # regenera og.png, apple-touch-icon.png e logo.png (precisa do 
 
 ## Eventos e conversões
 
-A tag do Google (`GTM-N3W3L6N2`) carrega em todas as páginas. Os eventos vão para o `dataLayer` e,
-quando mapeados em `site.analytics.adsConversions`, disparam a conversão do Google Ads (`AW-18599569254`):
+A tag do Google (`GTM-N3W3L6N2`) e o Pixel da Meta (`1547260210782908`) carregam em todas as páginas,
+de forma adiada (1ª interação ou 1,5 s após o load; as filas `gtag`/`fbq` existem desde a abertura, então
+nenhum evento se perde). Os eventos vão para o `dataLayer` e, quando mapeados em `src/data/site.ts`,
+disparam a conversão do Google Ads (`AW-18599569254`) e o evento da Meta:
 
-| Evento | Quando | Conversão no Google Ads | Parâmetros no dataLayer |
-|---|---|---|---|
-| `whatsapp_click` | qualquer clique que abre o WhatsApp | Clique no WhatsApp | `cta_location` (seção), `cta_text` |
-| `form_submit` | envio do formulário de contato | Formulário enviado | `interest`, `revenue` |
-| `quiz_complete` | resultado do diagnóstico exibido | Diagnóstico concluído | `recommendation`, `revenue`, `challenge`, `service_mode` |
-| `quiz_start` | primeira resposta do diagnóstico | — | |
+| Evento | Quando | Google Ads | Meta | Parâmetros no dataLayer |
+|---|---|---|---|---|
+| `whatsapp_click` | qualquer clique que abre o WhatsApp | Clique no WhatsApp | `Lead` | `cta_location` (seção), `cta_text` |
+| `form_submit` | envio do formulário de contato | Formulário enviado | `Lead` | `interest`, `revenue` |
+| `quiz_complete` | resultado do diagnóstico exibido | Diagnóstico concluído | `QuizComplete` (custom) | `recommendation`, `revenue`, `challenge`, `service_mode` |
+| `quiz_start` | primeira resposta do diagnóstico | — | — | |
+
+Na Meta, todos os eventos levam `content_name` com o nome do evento do site. A Meta ignora navegadores
+automatizados (testes com Puppeteer/Playwright precisam simular um navegador comum).
 
 ## Checklist de lançamento
 
