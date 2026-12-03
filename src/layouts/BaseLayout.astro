@@ -27,6 +27,7 @@ const ogImage = new URL('/og.png', Astro.site).href;
 const orgId = new URL('/#organizacao', Astro.site).href;
 const robots = noindex || !site.launched ? 'noindex, follow' : 'index, follow, max-image-preview:large';
 const googleTagId = site.analytics.googleTagId;
+const metaPixelId = site.analytics.metaPixelId;
 
 const organization = {
   '@context': 'https://schema.org',
@@ -95,32 +96,52 @@ const schemas = [organization, ...schema, ...(breadcrumbSchema ? [breadcrumbSche
 
     <script is:inline>document.documentElement.classList.add('js');</script>
     {/*
-      Tag do Google (Google Ads). O gtag e a fila (dataLayer) existem desde o início, então nenhum evento se perde;
-      o arquivo do Google só é baixado após a página abrir (1ª interação ou 1,5 s após o load), para não
-      atrasar o carregamento no celular. Eventos anteriores ficam na fila e são enviados quando ele chega.
+      Tag do Google (Google Ads) e Pixel da Meta. As funções gtag/fbq e suas filas existem desde o início,
+      então nenhum evento se perde (o PageView da Meta já entra na fila aqui). Os arquivos do Google e da Meta
+      só são baixados após a página abrir (1ª interação ou 1,5 s após o load), para não atrasar o carregamento
+      no celular. Eventos anteriores ficam na fila e são enviados quando os arquivos chegam.
     */}
-    {googleTagId && (
-      <script is:inline define:vars={{ googleTagId }}>
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = function () { window.dataLayer.push(arguments); };
-        window.gtag('js', new Date());
+    {(googleTagId || metaPixelId) && (
+      <script is:inline define:vars={{ googleTagId, metaPixelId }}>
+        if (googleTagId) {
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          window.gtag('js', new Date());
+        }
+        if (metaPixelId && !window.fbq) {
+          // Mesmo "stub" do código oficial da Meta, sem baixar o fbevents.js ainda.
+          var n = (window.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); });
+          if (!window._fbq) window._fbq = n;
+          n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+          window.fbq('init', metaPixelId);
+          window.fbq('track', 'PageView');
+        }
         var loaded = false;
-        var loadTag = function () {
-          if (loaded) return;
-          loaded = true;
+        var add = function (src) {
           var s = document.createElement('script');
           s.async = true;
-          s.src = 'https://www.googletagmanager.com/gtm.js?id=' + googleTagId;
+          s.src = src;
           document.head.appendChild(s);
         };
+        var loadTags = function () {
+          if (loaded) return;
+          loaded = true;
+          if (googleTagId) add('https://www.googletagmanager.com/gtm.js?id=' + googleTagId);
+          if (metaPixelId) add('https://connect.facebook.net/en_US/fbevents.js');
+        };
         ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(function (type) {
-          window.addEventListener(type, loadTag, { once: true, passive: true });
+          window.addEventListener(type, loadTags, { once: true, passive: true });
         });
-        window.addEventListener('load', function () { setTimeout(loadTag, 1500); });
+        window.addEventListener('load', function () { setTimeout(loadTags, 1500); });
       </script>
     )}
   </head>
   <body class="min-h-dvh overflow-x-clip">
+    {metaPixelId && (
+      <noscript>
+        <img height="1" width="1" style="display:none" alt="" src={`https://www.facebook.com/tr?id=${metaPixelId}&ev=PageView&noscript=1`} />
+      </noscript>
+    )}
     <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
       Pular para o conteúdo
     </a>

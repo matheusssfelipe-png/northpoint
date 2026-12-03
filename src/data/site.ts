@@ -36,6 +36,15 @@ export const site = {
       form_submit: 'AW-18599569254/ihsNCMfFjsMdEObO-6RF', // Formulário enviado
       quiz_complete: 'AW-18599569254/jXOpCOW_j8MdEObO-6RF', // Diagnóstico concluído
     } as Record<string, string>,
+
+    // Pixel da Meta (Facebook/Instagram Ads). Vazio = desativado.
+    metaPixelId: '1547260210782908',
+    // Eventos da Meta disparados pelos eventos do site: [método do fbq, nome do evento].
+    metaEvents: {
+      whatsapp_click: ['track', 'Lead'],
+      form_submit: ['track', 'Lead'],
+      quiz_complete: ['trackCustom', 'QuizComplete'],
+    } as Record<string, [string, string]>,
   },
 };
 
